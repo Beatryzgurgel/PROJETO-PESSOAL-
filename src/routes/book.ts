@@ -3,14 +3,15 @@ import * as fs from 'fs'
 import * as path from 'path'
 
 export interface Book {
-  id: number;
-  title: string;
-  author: string;
-  year: number;
+  id: number
+  title: string
+  author: string
+  year: number
 }
 
 const router = Router()
-const dataPath = path.join(__dirname, '../../data/books.json')
+
+const dataPath = path.join(process.cwd(), 'data', 'books.json')
 
 const readBooks = (): Book[] => {
   if (!fs.existsSync(dataPath)) {
@@ -29,34 +30,48 @@ router.get('/', (req: Request, res: Response) => {
   res.json(books)
 })
 
-router.post('/', (req: Request, res: Response) => {
-  const { title, author, year }: { title: string; author: string; year: number } = req.body
+router.get('/add', (req: Request, res: Response) => {
+  const { title, author, year } = req.query
+
   if (!title || !author || !year) {
-    return res.status(400).json({ error: 'Título, autor e ano são obrigatórios' })
+    return res.status(400).json({
+      error: 'Parâmetros obrigatórios: /books/add?title=...&author=...&year=...'
+    })
   }
+
   const books = readBooks()
+
   const newBook: Book = {
     id: books.length > 0 ? Math.max(...books.map(b => b.id)) + 1 : 1,
-    title,
-    author,
-    year
+    title: String(title),
+    author: String(author),
+    year: Number(year)
   }
+
   books.push(newBook)
   writeBooks(books)
-  res.status(201).json(newBook)
+
+  res.json({
+    message: 'Livro adicionado com sucesso',
+    newBook
+  })
 })
 
 router.put('/:id', (req: Request, res: Response) => {
   const id = parseInt(req.params.id)
-  const { title, author, year }: { title?: string; author?: string; year?: number } = req.body
+  const { title, author, year } = req.body
+
   const books = readBooks()
   const bookIndex = books.findIndex(b => b.id === id)
+
   if (bookIndex === -1) {
     return res.status(404).json({ error: 'Livro não encontrado' })
   }
+
   if (title) books[bookIndex].title = title
   if (author) books[bookIndex].author = author
   if (year) books[bookIndex].year = year
+
   writeBooks(books)
   res.json(books[bookIndex])
 })
@@ -64,11 +79,15 @@ router.put('/:id', (req: Request, res: Response) => {
 router.delete('/:id', (req: Request, res: Response) => {
   const id = parseInt(req.params.id)
   const books = readBooks()
+
   const filteredBooks = books.filter(b => b.id !== id)
+
   if (filteredBooks.length === books.length) {
     return res.status(404).json({ error: 'Livro não encontrado' })
   }
+
   writeBooks(filteredBooks)
+
   res.json({ message: 'Livro deletado com sucesso' })
 })
 

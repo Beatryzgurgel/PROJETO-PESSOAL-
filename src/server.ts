@@ -2,26 +2,26 @@ import express from 'express'
 import helmet from 'helmet'
 import booksRouter from './routes/book'
 
-const app = express()
+const server = express()
 const PORT = process.env.PORT || 3000
 
-app.use(helmet())
-app.use(express.json())
+server.use(helmet())
+server.use(express.json())
 
-app.get('/', (req, res) => {
+server.get('/', (req, res) => {
   res.json({
-    message: 'Bem-vindo à API da Biblioteca de Livros!',
+    message: 'Bem-vindo à API da Biblioteca de Livros',
     instructions: {
       'GET /books': 'Listar todos os livros',
-      'POST /books': 'Adicionar um livro (envie JSON: {title, author, year})',
-      'PUT /books/:id': 'Atualizar um livro por ID',
-      'DELETE /books/:id': 'Deletar um livro por ID'
+      'GET /books/add?title=...&author=...&year=...': 'Adicionar um livro pela URL',
+      'PUT /books/:id': 'Atualizar um livro pelo ID usando JSON no body',
+      'DELETE /books/:id': 'Deletar um livro pelo ID'
     }
   })
 })
 
-app.use('/books', booksRouter)
+server.use('/books', booksRouter)
 
-app.listen(PORT, () => {
-  console.log(`Servidor rodando na porta ${PORT}`)
+server.listen(PORT, () => {
+  console.log(`Servidor rodando em http://localhost:${PORT}`)
 })
